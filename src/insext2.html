@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fa">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dino Tailwind</title>
+
+    <!-- CDN Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+      @keyframes rockMove {
+        0% { left: 740px; }
+        100% { left: -80px; }
+      }
+      @keyframes jump {
+        0% { top: 305px; }
+        50% { top: 95px; }
+        75% { top: 95px; }
+        100% { top: 305px; }
+      }
+      .jump-animation {
+        animation: jump 0.5s;
+      }
+      .rock-anim {
+        animation: rockMove 1.33s linear infinite;
+      }
+    </style>
+
+  </head>
+
+  <body class="bg-gray-100">
+
+    <div
+      class="game w-[800px] h-[400px] border-2 border-black mx-auto bg-cover bg-center relative overflow-hidden"
+      style="background-image: url('https://thumbs.dreamstime.com/b/black-white-seamless-spring-forest-landscape-never-ending-vector-nature-background-separated-layers-game-design-d-78949470.jpg')"
+    >
+
+      <div
+        id="dino"
+        class="dino absolute w-[95px] h-[95px] top-[305px] left-[40px] bg-cover"
+        style="background-image: url('https://static.vecteezy.com/system/resources/previews/041/643/028/non_2x/cartoon-character-dinosaur-pixel-art-stlye-png.png')"
+      ></div>
+
+      <div
+        id="rock"
+        class="rock absolute w-[70px] h-[70px] top-[340px] left-[740px] bg-cover rock-anim"
+        style="background-image: url('https://static.vecteezy.com/system/resources/previews/026/547/561/non_2x/an-8-bit-retro-styled-pixel-art-illustration-of-a-light-blue-rock-formation-free-png.png')"
+      ></div>
+
+    </div>
+
+    <h1 id="score" class="text-center text-3xl font-bold mt-4">0</h1>
+
+    <script>
+      const dino = document.getElementById("dino");
+      const rock = document.getElementById("rock");
+      const score = document.getElementById("score");
+
+      function jump() {
+        dino.classList.add("jump-animation");
+        setTimeout(() => {
+          dino.classList.remove("jump-animation");
+        }, 500);
+      }
+
+      document.addEventListener("keypress", () => {
+        if (!dino.classList.contains("jump-animation")) {
+          jump();
+        }
+      });
+
+      setInterval(() => {
+        score.innerText++;
+
+        const dinoTop = parseInt(window.getComputedStyle(dino).getPropertyValue("top"));
+        const rockLeft = parseInt(window.getComputedStyle(rock).getPropertyValue("left"));
+
+        if (rockLeft < 0) {
+          rock.style.display = "none";
+        } else {
+          rock.style.display = "";
+        }
+
+        if (rockLeft < 50 && rockLeft > 0 && dinoTop > 150) {
+          alert("You got a score of: " + score.innerText + "\n\nPlay again?");
+          location.reload();
+        }
+      }, 50);
+    </script>
+  </body>
+</html>

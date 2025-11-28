@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<title>بازی فرار از مشکلات</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body {
+    overflow: hidden;
+  }
+</style>
+</head>
+
+<body class="bg-gradient-to-b from-gray-900 to-gray-700 h-screen w-screen relative select-none">
+
+<!-- Player -->
+<div class="player w-20 h-20 bg-gradient-to-br from-yellow-300 to-yellow-500 rounded-xl 
+            shadow-xl flex items-center justify-center text-white font-bold text-lg 
+            absolute bottom-12 left-1/2 -translate-x-1/2 shadow-amber-100 ">
+ ایرانی
+</div>
+
+<!-- Game Over -->
+<div class="gameOver hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 
+            text-red-500 drop-shadow-2xl text-5xl font-extrabold text-center">
+  Game Over
+</div>
+
+
+<script>
+  const player = document.querySelector('.player');
+  const gameOverText = document.querySelector('.gameOver');
+
+  const obstaclesData = [
+    "بی آبی","هوای آلوده","بی پولی","بی کاری","تورم",
+    "دعانویس","بی کاری","افسردگی","گرونی","فساد"
+  ];
+
+  const colors = ["#ef4444","#10b981","#f59e0b","#06b6d4","#475569","#e879f9"];
+  let obstacles = [];
+  let speed = 5;
+
+
+  /* ساخت مانع */
+  const createObstacle = (text) => {
+    const div = document.createElement('div');
+    div.classList.add(
+      "obstacle", "w-32", "h-20", "rounded-lg",
+      "shadow-lg", "flex", "items-center", "justify-center",
+      "text-white", "font-bold", "text-base", "absolute"
+    );
+
+    div.innerText = text;
+    div.style.top = '-120px';
+    div.style.left = (Math.random() * (window.innerWidth - 140)) + "px";
+    div.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+    document.body.appendChild(div);
+    obstacles.push(div);
+  };
+
+
+  /* ساخت رندوم با زمان‌بندی غیرهمزمان */
+  const spawnObstacle = () => {
+    const text = obstaclesData[Math.floor(Math.random() * obstaclesData.length)];
+    createObstacle(text);
+
+    const delay = 500 + Math.random() * 1500;  
+    setTimeout(spawnObstacle, delay);
+  };
+
+
+  /* حرکت موانع */
+  const moveObstacles = () => {
+    obstacles.forEach((obs, index) => {
+      let top = parseFloat(obs.style.top);
+      top += speed;
+      obs.style.top = top + "px";
+
+      const playerRect = player.getBoundingClientRect();
+      const obsRect = obs.getBoundingClientRect();
+
+      const hit =
+        !(playerRect.right < obsRect.left ||
+          playerRect.left > obsRect.right ||
+          playerRect.bottom < obsRect.top ||
+          playerRect.top > obsRect.bottom);
+
+      if (hit) {
+        clearInterval(gameInterval);
+        gameOverText.classList.remove("hidden");
+      }
+
+      if (top > window.innerHeight) {
+        obs.remove();
+        obstacles.splice(index, 1);
+      }
+    });
+  };
+
+
+  /* حرکت بازیکن */
+  let left = window.innerWidth / 2 - 40;
+
+  document.addEventListener('keydown', e => {
+    if (e.key === "ArrowLeft") left -= 30;
+    if (e.key === "ArrowRight") left += 30;
+
+    if (left < 0) left = 0;
+    if (left > window.innerWidth - 80) left = window.innerWidth - 80;
+
+    player.style.left = left + "px";
+  });
+
+
+  /* شروع بازی */
+  setTimeout(spawnObstacle, 1000);
+  const gameInterval = setInterval(moveObstacles, 20);
+
+</script>
+
+</body>
+</html>
